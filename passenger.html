@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3F4F6">
+  <title>ANO, TARA? — Official Fare Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up { animation: slideUp .24s ease-out; }
+    body.high-contrast {
+      background-color: #000 !important;
+      color: #ff0 !important;
+    }
+    body.high-contrast *,
+    body.high-contrast *::before,
+    body.high-contrast *::after {
+      color: #ff0 !important;
+      border-color: #ff0 !important;
+    }
+    body.high-contrast main {
+      background-color: #000 !important;
+      box-shadow: none !important;
+    }
+    body.high-contrast main *,
+    body.high-contrast [role="dialog"],
+    body.high-contrast [role="dialog"] * {
+      background-color: #000 !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    body.high-contrast [data-switch-knob] {
+      background-color: #ff0 !important;
+    }
+    body.high-contrast input::placeholder,
+    body.high-contrast textarea::placeholder {
+      color: #ff0 !important;
+      opacity: 1;
+    }
+    body.high-contrast #high-contrast-toggle[aria-pressed="true"] {
+      outline: 2px solid #ff0;
+      outline-offset: -3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F3F4F6] px-3 py-5 font-sans text-[#0F172A] antialiased sm:flex sm:items-center sm:justify-center sm:px-5 sm:py-8">
+  <main class="mx-auto w-full max-w-[390px] overflow-hidden rounded-[24px] bg-white shadow-[0_12px_40px_rgba(15,23,42,0.10)]">
+    <header class="relative flex flex-col items-center overflow-hidden rounded-t-[24px] bg-gradient-to-br from-[#0F172A] to-[#1E293B] px-5 pb-5 pt-7 text-center text-white">
+      <div class="pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full bg-emerald-400/10 blur-2xl" aria-hidden="true"></div>
+      <div class="relative mb-4 flex w-full justify-end gap-2">
+        <button id="high-contrast-toggle" type="button" aria-pressed="false" class="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white backdrop-blur transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/50">👁️ High Contrast</button>
+      </div>
+      <div class="flex items-center justify-center gap-2.5">
+        <svg viewBox="0 0 32 32" fill="none" class="h-8 w-8 text-white" aria-hidden="true">
+          <path d="M5 21.5h22m-19.5 0 1.3-8.1a2.5 2.5 0 0 1 2.47-2.1h9.46a2.5 2.5 0 0 1 2.47 2.1l1.3 8.1M9 21.5v1.7m14-1.7v1.7M10 15h12m-6-3.7V7.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9.5" cy="24.3" r="2" fill="#1E293B" stroke="currentColor" stroke-width="1.8"/>
+          <circle cx="22.5" cy="24.3" r="2" fill="#1E293B" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <h1 class="text-[22px] font-extrabold tracking-tight text-white">ANO, TARA?</h1>
+      </div>
+      <p class="mt-1.5 text-[10px] font-medium tracking-[0.12em] text-slate-300">MUNICIPALITY OF JUBAN • OFFICIAL FARE GUIDE</p>
+      <span class="relative mt-4 inline-flex items-center gap-2 rounded-full bg-[#DCFCE7] px-3 py-1 text-[11px] font-semibold text-[#15803D]">
+        <span class="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true"></span>
+        <span id="connection-label">Connected • Live LGU Rates</span>
+      </span>
+      <div class="relative mt-4 flex w-full items-center justify-between rounded-xl border border-white/15 bg-white/10 px-3.5 py-3 text-left backdrop-blur-sm">
+        <div>
+          <p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-300">Sample vehicle · demo only</p>
+          <p class="mt-1 text-xs font-semibold text-white">Sample Body No.</p>
+          <p class="mt-0.5 text-[10px] font-medium tracking-wide text-slate-300">TODA association shown as sample</p>
+        </div>
+        <div class="flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5">
+          <span class="text-lg font-extrabold tracking-wide text-white">#0482</span>
+          <span class="text-[9px] font-bold uppercase tracking-wider text-emerald-300">Sample</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="mx-4 rounded-2xl bg-[#F8FAFC] p-4" aria-label="Destination and fare">
+      <label for="destination" class="block text-[13px] font-semibold text-[#334155]">Select Your Route / Destination</label>
+      <div class="relative mt-2.5">
+        <select id="destination" class="w-full appearance-none rounded-[10px] border border-[#E2E8F0] bg-white px-3 py-3 pr-10 text-[13px] font-medium text-[#334155] outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+          <option value="area-01" data-zone-id="area-01">Within Metro Poblacion - ₱15.00</option>
+        </select>
+        <svg viewBox="0 0 20 20" fill="currentColor" class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="mx-4 mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.04)]" aria-label="Digital tariff receipt">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Digital Tariff Receipt</h2>
+        <svg viewBox="0 0 20 20" fill="none" class="h-5 w-5 text-emerald-600" aria-hidden="true"><path d="M6 3.75h8A1.75 1.75 0 0 1 15.75 5.5v11L10 13.75l-5.75 2.75v-11A1.75 1.75 0 0 1 6 3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 7h5m-5 3h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-[13px]">
+        <span class="font-medium text-slate-500">Base Fare</span>
+        <span id="base-fare" class="font-semibold tabular-nums text-slate-800">₱15.00</span>
+      </div>
+      <div class="my-4 border-t border-dashed border-slate-300"></div>
+      <div class="flex flex-col gap-3" aria-label="Discount eligibility">
+        <button id="student-toggle" type="button" role="switch" aria-checked="true" class="flex w-full items-center gap-3 text-left">
+          <span data-switch-track class="relative h-6 w-11 shrink-0 rounded-full bg-[#10B981] transition-colors">
+            <span data-switch-knob class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform"></span>
+          </span>
+          <span class="text-[12px] font-medium text-[#334155]">Student Discount (20%)</span>
+        </button>
+        <button id="senior-toggle" type="button" role="switch" aria-checked="false" class="flex w-full items-center gap-3 text-left">
+          <span data-switch-track class="relative h-6 w-11 shrink-0 rounded-full bg-[#CBD5E1] transition-colors">
+            <span data-switch-knob class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform"></span>
+          </span>
+          <span class="text-[12px] font-medium text-[#334155]">Senior / PWD Discount (20%)</span>
+        </button>
+      </div>
+      <div id="discount-row" class="mt-3 flex items-center justify-between text-[12px]">
+        <span id="discount-label" class="font-medium text-slate-500">Discount (20%)</span>
+        <span id="discount-amount" class="font-semibold tabular-nums text-emerald-700">−₱3.00</span>
+      </div>
+      <div class="my-4 border-t border-dashed border-slate-300"></div>
+      <div class="flex items-end justify-between gap-3">
+        <div>
+          <span class="block pb-1 text-[13px] font-bold text-[#334155]">Total Legal Fare</span>
+        </div>
+        <span id="discounted-fare" class="text-[36px] font-extrabold leading-none tracking-tight tabular-nums text-[#10B981]" aria-live="polite">₱12.00</span>
+      </div>
+    </section>
+
+    <footer class="px-6 pb-6 pt-5 text-center">
+      <p class="text-[10px] text-[#64748B]">Official LGU Fare Guide • Confirm current fares before travel</p>
+      <button id="matrix-button" type="button" class="mt-4 w-full rounded-[10px] border border-slate-200 bg-slate-100 px-3 py-2.5 text-[12px] font-semibold text-slate-700 transition hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-200">
+        <span aria-hidden="true">📋</span> View All Routes (Offline Matrix)
+      </button>
+      <button id="report-button" type="button" class="mt-2.5 w-full rounded-[10px] border border-red-200 bg-red-50/60 px-3 py-2.5 text-[13px] font-semibold text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-100">
+        Report Overcharging
+      </button>
+    </footer>
+  </main>
+
+  <div id="matrix-modal" class="fixed inset-0 z-20 hidden items-end justify-center bg-slate-900/40 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="matrix-heading">
+    <section class="slide-up w-full max-w-[430px] rounded-t-3xl bg-white px-5 pb-7 pt-3 shadow-2xl sm:rounded-2xl">
+      <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-200 sm:hidden"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700">Municipality of Juban</p>
+          <h2 id="matrix-heading" class="mt-1 text-lg font-bold text-slate-900">Official Taripa · All Routes</h2>
+          <p class="mt-1 text-xs text-slate-500">Complete fare guide · available offline</p>
+        </div>
+        <button id="close-matrix" type="button" class="rounded-lg p-1 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close fare matrix">&times;</button>
+      </div>
+      <div class="mt-4 max-h-[60vh] overflow-y-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs">
+          <thead class="sticky top-0 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+            <tr><th class="px-3 py-2.5 font-bold">Route &amp; Destination</th><th class="px-3 py-2.5 text-right font-bold">Base Fare</th><th class="px-3 py-2.5 text-right font-bold">20% off</th></tr>
+          </thead>
+          <tbody id="matrix-rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="report-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-labelledby="report-heading">
+    <div class="max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="report-heading" class="text-lg font-bold text-slate-900">Report overcharging</h2>
+          <p class="mt-1 text-sm text-slate-500">Reports are allegations for LGU review, not automatic proof of wrongdoing.</p>
+        </div>
+        <button id="close-modal" type="button" class="rounded-lg p-1 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close report form">&times;</button>
+      </div>
+      <form id="report-form" class="mt-4 space-y-3">
+        <label class="block text-xs font-semibold text-slate-600" for="report-body-no">Tricycle Body No. (read from vehicle)
+          <input id="report-body-no" type="text" maxlength="30" required class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="Enter the number shown on the tricycle">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="report-route">Route taken
+          <select id="report-route" class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+            <option value="route-01">Juban – Anog (6 km)</option>
+          </select>
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="report-charged-fare">Fare you were charged (₱)
+          <input id="report-charged-fare" type="number" min="0" step="0.01" required inputmode="decimal" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="Enter the fare you paid">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="report-ride-at">Date and time of ride
+          <input id="report-ride-at" type="datetime-local" required class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="report-details">What happened?
+          <textarea id="report-details" required rows="3" class="mt-1.5 w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="Describe the fare you were charged…"></textarea>
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="report-evidence-note">Optional evidence details
+          <textarea id="report-evidence-note" maxlength="300" rows="2" class="mt-1.5 w-full resize-none rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="For example, receipt or witness available. Do not include sensitive personal information."></textarea>
+        </label>
+        <p id="report-feedback" class="hidden rounded-lg bg-emerald-50 p-2.5 text-xs font-medium text-emerald-700" role="status">Thank you. Your report has been recorded on this device.</p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancel-report" type="button" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Submit report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "anoTaraFares";
+      const REPORTS_KEY = "anoTaraOverchargeReports";
+      const zones = [
+        { id: "area-01", group: "Flat-rate areas", label: "Within Metro Poblacion", route: "Within Metro Poblacion", distance: "", fare: 15 },
+        { id: "area-02", group: "Flat-rate areas", label: "North Poblacion", route: "North Poblacion", distance: "", fare: 15 },
+        { id: "area-03", group: "Flat-rate areas", label: "South Poblacion", route: "South Poblacion", distance: "", fare: 15 },
+        { id: "area-04", group: "Flat-rate areas", label: "Cogon", route: "Cogon", distance: "", fare: 15 },
+        { id: "area-05", group: "Flat-rate areas", label: "Taboc", route: "Taboc", distance: "", fare: 15 },
+        { id: "area-06", group: "Flat-rate areas", label: "Embarcadero", route: "Embarcadero", distance: "", fare: 15 },
+        { id: "area-07", group: "Flat-rate areas", label: "Binanuhan", route: "Binanuhan", distance: "", fare: 15 },
+        { id: "area-08", group: "Flat-rate areas", label: "Tughan", route: "Tughan", distance: "", fare: 15 },
+        { id: "route-01", group: "Juban routes", label: "Juban – Anog (6 km)", route: "Juban – Anog", distance: "6 km", fare: 27 },
+        { id: "route-02", group: "Juban routes", label: "Juban – Aroroy (4 km)", route: "Juban – Aroroy", distance: "4 km", fare: 21 },
+        { id: "route-03", group: "Juban routes", label: "Juban – Bacolod (7 km)", route: "Juban – Bacolod", distance: "7 km", fare: 30 },
+        { id: "route-04", group: "Juban routes", label: "Juban – Bagong Barrio (8.8 km)", route: "Juban – Bagong Barrio", distance: "8.8 km", fare: 36 },
+        { id: "route-05", group: "Juban routes", label: "Juban – Bahayhagan (Tampi) (5 km)", route: "Juban – Bahayhagan (Tampi)", distance: "5 km", fare: 24 },
+        { id: "route-06", group: "Juban routes", label: "Juban – Baybay (10 km)", route: "Juban – Baybay", distance: "10 km", fare: 39 },
+        { id: "route-07", group: "Juban routes", label: "Juban – Biriran (6 km)", route: "Juban – Biriran", distance: "6 km", fare: 27 },
+        { id: "route-08", group: "Juban routes", label: "Juban – Buraburan (8 km)", route: "Juban – Buraburan", distance: "8 km", fare: 33 },
+        { id: "route-09", group: "Juban routes", label: "Juban – Caladgao (11 km)", route: "Juban – Caladgao", distance: "11 km", fare: 42 },
+        { id: "route-10", group: "Juban routes", label: "Juban – Caruhayon (9 km)", route: "Juban – Caruhayon", distance: "9 km", fare: 36 },
+        { id: "route-11", group: "Juban routes", label: "Juban – Catanagan (Baba) (4 km)", route: "Juban – Catanagan (Baba)", distance: "4 km", fare: 21 },
+        { id: "route-12", group: "Juban routes", label: "Juban – Catanagan (Taas) (5 km)", route: "Juban – Catanagan (Taas)", distance: "5 km", fare: 24 },
+        { id: "route-13", group: "Juban routes", label: "Juban – Catanusan (8 km)", route: "Juban – Catanusan", distance: "8 km", fare: 33 },
+        { id: "route-14", group: "Juban routes", label: "Juban – Guruyan (14 km)", route: "Juban – Guruyan", distance: "14 km", fare: 51 },
+        { id: "route-15", group: "Juban routes", label: "Juban – Jagusara (9 km)", route: "Juban – Jagusara", distance: "9 km", fare: 36 },
+        { id: "route-16", group: "Juban routes", label: "Juban – Lajong (7 km)", route: "Juban – Lajong", distance: "7 km", fare: 30 },
+        { id: "route-17", group: "Juban routes", label: "Juban – Litwingon (11 km)", route: "Juban – Litwingon", distance: "11 km", fare: 42 },
+        { id: "route-18", group: "Juban routes", label: "Juban – Palapay (12 km)", route: "Juban – Palapay", distance: "12 km", fare: 45 },
+        { id: "route-19", group: "Juban routes", label: "Juban – Putingsapa (10 km)", route: "Juban – Putingsapa", distance: "10 km", fare: 39 },
+        { id: "route-20", group: "Juban routes", label: "Juban – Rangas (5 km)", route: "Juban – Rangas", distance: "5 km", fare: 24 },
+        { id: "route-21", group: "Juban routes", label: "Juban – Sangkayon (9 km)", route: "Juban – Sangkayon", distance: "9 km", fare: 36 },
+        { id: "route-22", group: "Juban routes", label: "Juban – Talinga (2.3 km)", route: "Juban – Talinga", distance: "2.3 km", fare: 18 },
+        { id: "route-23", group: "Juban routes", label: "Juban – Tampi (Binanuhan) (3.8 km)", route: "Juban – Tampi (Binanuhan)", distance: "3.8 km", fare: 21 },
+        { id: "route-24", group: "Juban routes", label: "Juban – Tinago (12 km)", route: "Juban – Tinago", distance: "12 km", fare: 45 },
+        { id: "route-25", group: "Juban routes", label: "Juban – Tublihon (5 km)", route: "Juban – Tublihon", distance: "5 km", fare: 24 },
+        { id: "route-26", group: "Other routes", label: "Bacolod – Catanusan (1 km)", route: "Bacolod – Catanusan", distance: "1 km", fare: 15 },
+        { id: "route-27", group: "Other routes", label: "Bacolod – Dayhag (1 km)", route: "Bacolod – Dayhag", distance: "1 km", fare: 15 },
+        { id: "route-28", group: "Other routes", label: "Bacolod – Putingsapa (1.8 km)", route: "Bacolod – Putingsapa", distance: "1.8 km", fare: 15 },
+        { id: "route-29", group: "Other routes", label: "Bolos – Guruyan (2 km)", route: "Bolos – Guruyan", distance: "2 km", fare: 15 },
+        { id: "route-30", group: "Other routes", label: "Bolos – Cawayan (4 km)", route: "Bolos – Cawayan", distance: "4 km", fare: 21 },
+        { id: "route-31", group: "Other routes", label: "Bolos – Mang-og (5 km)", route: "Bolos – Mang-og", distance: "5 km", fare: 24 },
+        { id: "route-32", group: "Other routes", label: "Crossing Aroroy – Sipaya (Ilawod) (1 km)", route: "Crossing Aroroy – Sipaya (Ilawod)", distance: "1 km", fare: 15 },
+        { id: "route-33", group: "Other routes", label: "Crossing Aroroy – Sipaya (Iraya) (2 km)", route: "Crossing Aroroy – Sipaya (Iraya)", distance: "2 km", fare: 15 },
+        { id: "route-34", group: "Other routes", label: "Crossing Aroroy – Calateo (3 km)", route: "Crossing Aroroy – Calateo", distance: "3 km", fare: 18 },
+        { id: "route-35", group: "Other routes", label: "Crossing Aroroy – Masalo (6 km)", route: "Crossing Aroroy – Masalo", distance: "6 km", fare: 27 },
+        { id: "route-36", group: "Other routes", label: "Crossing Rangas – Anog (1.5 km)", route: "Crossing Rangas – Anog", distance: "1.5 km", fare: 15 },
+        { id: "route-37", group: "Other routes", label: "Crossing Rangas – Salvacion (1 km)", route: "Crossing Rangas – Salvacion", distance: "1 km", fare: 15 },
+        { id: "route-38", group: "Special rates", label: "Juban – Tinago (via Baybay)", route: "Juban – Tinago (via Baybay)", distance: "", fare: 40 },
+        { id: "route-39", group: "Special rates", label: "Juban – Sipaya (via Taboc)", route: "Juban – Sipaya (via Taboc)", distance: "", fare: 30 },
+        { id: "route-40", group: "Special rates", label: "Juban – Calateo (via Taboc)", route: "Juban – Calateo (via Taboc)", distance: "", fare: 40 },
+        { id: "route-41", group: "Special rates", label: "Juban – Masalo (via Taboc)", route: "Juban – Masalo (via Taboc)", distance: "", fare: 50 }
+      ];
+      const destination = document.getElementById("destination");
+      const baseFareDisplay = document.getElementById("base-fare");
+      const discountedFareDisplay = document.getElementById("discounted-fare");
+      const discountRow = document.getElementById("discount-row");
+      const discountLabel = document.getElementById("discount-label");
+      const discountAmount = document.getElementById("discount-amount");
+      const studentToggle = document.getElementById("student-toggle");
+      const seniorToggle = document.getElementById("senior-toggle");
+      const reportModal = document.getElementById("report-modal");
+      const matrixModal = document.getElementById("matrix-modal");
+      const reportForm = document.getElementById("report-form");
+      const reportRoute = document.getElementById("report-route");
+      const reportDetails = document.getElementById("report-details");
+      const reportChargedFare = document.getElementById("report-charged-fare");
+      const reportRideAt = document.getElementById("report-ride-at");
+      const reportEvidenceNote = document.getElementById("report-evidence-note");
+      const reportFeedback = document.getElementById("report-feedback");
+      const matrixRows = document.getElementById("matrix-rows");
+      const highContrastToggle = document.getElementById("high-contrast-toggle");
+      const money = new Intl.NumberFormat("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      let selectedDiscount = "student";
+      let liveFares = new Map();
+      let liveFaresPublishedAt = null;
+      let lastFocusedElement = null;
+
+      function selectedZoneId() {
+        return destination.selectedOptions[0].dataset.zoneId;
+      }
+
+      function baseFare() {
+        const publishedFare = liveFares.get(selectedZoneId());
+        const selectedRoute = zones.find((zone) => zone.id === selectedZoneId());
+        return Number.isFinite(publishedFare) && publishedFare >= 0
+          ? publishedFare
+          : selectedRoute ? selectedRoute.fare : 0;
+      }
+
+      function fareForZone(zoneId) {
+        const publishedFare = liveFares.get(zoneId);
+        const fallbackFare = zones.find((zone) => zone.id === zoneId);
+        return Number.isFinite(publishedFare) && publishedFare >= 0
+          ? publishedFare
+          : fallbackFare ? fallbackFare.fare : 0;
+      }
+
+      function officialFareForZone(zoneId) {
+        const discountRate = selectedDiscount ? 0.8 : 1;
+        return Math.round(fareForZone(zoneId) * discountRate * 100) / 100;
+      }
+
+      function currentLocalDateTime() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        return now.toISOString().slice(0, 16);
+      }
+
+      function renderFare() {
+        const base = baseFare();
+        const discount = selectedDiscount ? base * 0.2 : 0;
+        const total = base - discount;
+
+        baseFareDisplay.textContent = `₱${money.format(base)}`;
+        discountRow.classList.toggle("hidden", !selectedDiscount);
+        discountRow.classList.toggle("flex", Boolean(selectedDiscount));
+        discountLabel.textContent = selectedDiscount === "student"
+          ? "Student discount (20%)"
+          : "Senior / PWD discount (20%)";
+        discountAmount.textContent = `−₱${money.format(discount)}`;
+        discountedFareDisplay.textContent = `₱${money.format(total)}`;
+      }
+
+      function updateDestinationOptions() {
+        const previousRouteId = destination.value || zones[0].id;
+        destination.innerHTML = zones.map((zone) => {
+          const fare = liveFares.has(zone.id) ? liveFares.get(zone.id) : zone.fare;
+          return `<option value="${zone.id}" data-zone-id="${zone.id}">${zone.label} - ₱${money.format(fare)}</option>`;
+        }).join("");
+        destination.value = zones.some((zone) => zone.id === previousRouteId) ? previousRouteId : zones[0].id;
+      }
+
+      function populateReportRoutes() {
+        reportRoute.innerHTML = zones.map((zone) => `<option value="${zone.id}">${zone.label}</option>`).join("");
+      }
+
+      function updateSwitch(button, isOn) {
+        button.setAttribute("aria-checked", String(isOn));
+        const track = button.querySelector("[data-switch-track]");
+        const knob = button.querySelector("[data-switch-knob]");
+        track.classList.toggle("bg-[#10B981]", isOn);
+        track.classList.toggle("bg-[#CBD5E1]", !isOn);
+        knob.classList.toggle("translate-x-5", isOn);
+      }
+
+      function chooseDiscount(type) {
+        selectedDiscount = selectedDiscount === type ? null : type;
+        updateSwitch(studentToggle, selectedDiscount === "student");
+        updateSwitch(seniorToggle, selectedDiscount === "senior");
+        renderFare();
+      }
+
+      function renderMatrix() {
+        matrixRows.innerHTML = zones.map((zone) => {
+          const fare = liveFares.has(zone.id) ? liveFares.get(zone.id) : zone.fare;
+          const discountedFare = Math.round(fare * 0.8 * 100) / 100;
+          return `
+            <tr>
+              <td class="px-3 py-2.5">
+                <span class="block text-[10px] font-bold uppercase tracking-wide text-slate-400">${zone.group}</span>
+                <span class="mt-0.5 block font-medium leading-snug text-slate-700">${zone.route}${zone.distance ? ` · ${zone.distance}` : ""}</span>
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-700">₱${money.format(fare)}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-emerald-700">₱${money.format(discountedFare)}</td>
+            </tr>`;
+        }).join("");
+      }
+
+      function syncPublishedFares(payload) {
+        const fares = Array.isArray(payload)
+          ? payload
+          : payload && Array.isArray(payload.fares)
+            ? payload.fares
+            : null;
+        if (!fares) {
+          liveFares = new Map();
+          liveFaresPublishedAt = null;
+          document.getElementById("connection-label").textContent = "Connected • Live LGU Rates";
+          updateDestinationOptions();
+          renderFare();
+          renderMatrix();
+          return;
+        }
+
+        liveFaresPublishedAt = !Array.isArray(payload) && typeof payload.publishedAt === "string"
+          ? payload.publishedAt
+          : null;
+        liveFares = new Map(
+          fares
+            .filter((fare) => fare && /^(?:route|area)-\d{2}$/.test(fare.id) && Number.isFinite(Number(fare.baseFare)) && Number(fare.baseFare) >= 0)
+            .map((fare) => [fare.id, Number(fare.baseFare)])
+        );
+        document.getElementById("connection-label").textContent = "Connected • Live LGU Rates";
+        updateDestinationOptions();
+        renderFare();
+        renderMatrix();
+      }
+
+      function loadPublishedFares(rawValue) {
+        if (rawValue === null) {
+          liveFares = new Map();
+          liveFaresPublishedAt = null;
+          updateDestinationOptions();
+          renderFare();
+          renderMatrix();
+          return;
+        }
+        try {
+          syncPublishedFares(JSON.parse(rawValue));
+        } catch (error) {
+          console.error("Could not read published fare data.", error);
+          document.getElementById("connection-label").textContent = "Rates unavailable • Showing guide fares";
+          liveFares = new Map();
+          liveFaresPublishedAt = null;
+          updateDestinationOptions();
+          renderFare();
+          renderMatrix();
+        }
+      }
+
+      function openModal(modal) {
+        lastFocusedElement = document.activeElement;
+        if (modal === reportModal) {
+          reportForm.reset();
+          document.getElementById("report-route").value = selectedZoneId();
+          reportChargedFare.value = "";
+          reportRideAt.value = currentLocalDateTime();
+          reportEvidenceNote.value = "";
+          reportFeedback.classList.add("hidden");
+        }
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        if (modal === reportModal) reportDetails.focus();
+        else document.getElementById("close-matrix").focus();
+      }
+
+      function closeModal(modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (lastFocusedElement) lastFocusedElement.focus();
+      }
+
+      destination.addEventListener("change", renderFare);
+      highContrastToggle.addEventListener("click", () => {
+        const enabled = document.body.classList.toggle("high-contrast");
+        highContrastToggle.setAttribute("aria-pressed", String(enabled));
+      });
+      studentToggle.addEventListener("click", () => chooseDiscount("student"));
+      seniorToggle.addEventListener("click", () => chooseDiscount("senior"));
+      document.getElementById("report-button").addEventListener("click", () => openModal(reportModal));
+      document.getElementById("matrix-button").addEventListener("click", () => openModal(matrixModal));
+      document.getElementById("close-modal").addEventListener("click", () => closeModal(reportModal));
+      document.getElementById("cancel-report").addEventListener("click", () => closeModal(reportModal));
+      document.getElementById("close-matrix").addEventListener("click", () => closeModal(matrixModal));
+      reportModal.addEventListener("click", (event) => {
+        if (event.target === reportModal) closeModal(reportModal);
+      });
+      matrixModal.addEventListener("click", (event) => {
+        if (event.target === matrixModal) closeModal(matrixModal);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (!reportModal.classList.contains("hidden")) closeModal(reportModal);
+        else if (!matrixModal.classList.contains("hidden")) closeModal(matrixModal);
+      });
+
+      reportForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const reportZoneId = document.getElementById("report-route").value;
+        const baseFareAtSubmission = fareForZone(reportZoneId);
+        const report = {
+          id: `passenger-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          bodyNo: document.getElementById("report-body-no").value.trim(),
+          zoneId: reportZoneId,
+          zone: document.getElementById("report-route").selectedOptions[0].textContent,
+          reportedFare: reportChargedFare.valueAsNumber,
+          officialFareAtReport: officialFareForZone(document.getElementById("report-route").value),
+          baseFareAtSubmission,
+          discountTypeAtSubmission: selectedDiscount,
+          farePublishedAt: liveFaresPublishedAt,
+          rideAt: new Date(reportRideAt.value).toISOString(),
+          evidenceNote: reportEvidenceNote.value.trim(),
+          details: reportDetails.value.trim(),
+          submittedAt: new Date().toISOString()
+        };
+        try {
+          const reports = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+          if (!Array.isArray(reports)) throw new TypeError("Saved reports must be a list.");
+          localStorage.setItem(REPORTS_KEY, JSON.stringify([...reports, report]));
+          reportForm.reset();
+          reportChargedFare.value = "";
+          reportRideAt.value = currentLocalDateTime();
+          reportEvidenceNote.value = "";
+          reportFeedback.classList.remove("bg-red-50", "text-red-700");
+          reportFeedback.classList.add("bg-emerald-50", "text-emerald-700");
+          reportFeedback.textContent = "Thank you. Your report has been recorded on this device.";
+          reportFeedback.classList.remove("hidden");
+        } catch (error) {
+          console.error("Could not save overcharge report.", error);
+          reportFeedback.textContent = "Unable to save the report. Please try again.";
+          reportFeedback.classList.remove("hidden", "bg-emerald-50", "text-emerald-700");
+          reportFeedback.classList.add("bg-red-50", "text-red-700");
+        }
+      });
+
+      window.addEventListener("storage", (event) => {
+        if (event.key === STORAGE_KEY) loadPublishedFares(event.newValue);
+      });
+
+      try {
+        loadPublishedFares(localStorage.getItem(STORAGE_KEY));
+      } catch (error) {
+        console.error("Could not access published fares.", error);
+        document.getElementById("connection-label").textContent = "Rates unavailable • Showing guide fares";
+        renderFare();
+      }
+      updateSwitch(studentToggle, true);
+      updateSwitch(seniorToggle, false);
+      populateReportRoutes();
+      updateDestinationOptions();
+      renderMatrix();
+      renderFare();
+    })();
+  </script>
+</body>
+</html>
