@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8fafc">
+  <title>ANO, TARA? — LGU Transit Office Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#142238",
+            emerald: {
+              50: "#ecfdf5",
+              100: "#d1fae5",
+              500: "#10b981",
+              600: "#059669",
+              700: "#047857"
+            }
+          },
+          boxShadow: {
+            card: "0 1px 3px rgba(15, 23, 42, .04), 0 1px 2px rgba(15, 23, 42, .03)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-ink antialiased">
+  <div id="admin-login-gate" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-50 p-4">
+    <section class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8" aria-labelledby="admin-login-heading">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" class="h-6 w-6"><path d="M4 16.5h16M6.5 16.5l1-6.1A2 2 0 0 1 9.47 8.7h5.06a2 2 0 0 1 1.97 1.7l1 6.1M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <h1 id="admin-login-heading" class="text-lg font-bold text-ink">LGU Staff Sign In</h1>
+          <p class="text-xs text-slate-500">Juban Transit Office · Public presentation demo</p>
+        </div>
+      </div>
+      <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
+        <p>Presentation copy · Do not enter real staff credentials.</p>
+      </div>
+      <form id="admin-login-form" class="mt-5 space-y-3">
+        <label class="block text-xs font-semibold text-slate-600" for="admin-email">Demo email or username
+          <input id="admin-email" type="text" autocomplete="username" required class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="demo">
+        </label>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600" for="admin-password">Demo password</label>
+          <div class="relative mt-1.5">
+            <input id="admin-password" type="password" autocomplete="current-password" required class="w-full rounded-lg border border-slate-200 px-3 py-2.5 pr-12 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="Enter demo password">
+            <button id="toggle-password-visibility" type="button" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-200" aria-label="Show password" aria-pressed="false">
+              <svg id="password-eye-open" viewBox="0 0 24 24" fill="none" class="h-5 w-5" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
+              <svg id="password-eye-closed" viewBox="0 0 24 24" fill="none" class="hidden h-5 w-5" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6.1 0 9.5 6 9.5 6a16 16 0 0 1-3 3.5M6.2 6.2C3.8 7.7 2.5 12 2.5 12s3.4 6 9.5 6c1 0 1.9-.2 2.7-.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="mt-2 text-right">
+            <button id="forgot-password" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">Forgot password?</button>
+          </div>
+        </div>
+        <p id="password-recovery-help" class="hidden rounded-lg bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-600" role="status">This presentation copy cannot send password-reset emails. For real staff access, contact the LGU administrator.</p>
+        <p id="admin-login-error" class="hidden text-xs font-semibold text-red-600" role="alert"></p>
+        <button type="submit" class="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100">Sign in to demo dashboard</button>
+      </form>
+      <p class="mt-4 text-center text-[11px] leading-relaxed text-slate-400">Real staff accounts should be issued by the LGU administrator. Public self-sign-up is disabled.</p>
+    </section>
+  </div>
+
+  <div id="admin-dashboard" class="mx-auto hidden max-w-[1440px] px-5 py-7 sm:px-8 lg:px-10">
+    <div role="note" class="mb-5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-500">
+      Presentation copy · Sample data · Changes are saved only in this browser and do not update other people’s devices.
+    </div>
+    <header class="flex flex-col gap-5 border-b border-slate-200/80 pb-7 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" class="h-7 w-7">
+            <path d="M4 16.5h16M6.5 16.5l1-6.1A2 2 0 0 1 9.47 8.7h5.06a2 2 0 0 1 1.97 1.7l1 6.1M8 16.5v1.2m8-1.2v1.2M8 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="8" cy="18.2" r="1.2" fill="currentColor"/><circle cx="16" cy="18.2" r="1.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-xl font-bold tracking-tight text-ink sm:text-2xl">ANO, TARA? <span class="font-medium text-slate-500">Trike Automation Rate Assistant</span></h1>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] text-emerald-700">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>PUBLIC DEMO
+            </span>
+          </div>
+          <p class="mt-1 text-[11px] font-semibold tracking-[0.15em] text-slate-400">MUNICIPALITY OF JUBAN <span class="mx-1 text-slate-300">•</span> LGU TRANSIT OFFICE</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 self-start rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-card sm:self-auto">
+        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-600">AD</span>
+        <span class="text-left">
+          <span class="block text-sm font-semibold text-slate-700">Demo Admin</span>
+          <span class="block text-xs text-slate-400">Demo session</span>
+        </span>
+        <button id="admin-signout" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800">Sign out</button>
+      </div>
+    </header>
+
+    <main class="pt-7">
+      <section aria-label="Transit office summary" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+          <div class="flex items-start justify-between">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m14-12a3 3 0 1 1-6 0m8 12v-1.5a3.5 3.5 0 0 0-2.5-3.35M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+            <span class="rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">Fleet</span>
+          </div>
+          <p class="mt-5 text-sm font-medium text-slate-500">Active Registered Fleet</p>
+          <p class="mt-1 text-2xl font-bold tracking-tight text-ink">1,240 <span class="text-sm font-medium text-slate-400">Tricycles</span></p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+          <div class="flex items-start justify-between">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" aria-hidden="true"><path d="M7 3.75h10A2.25 2.25 0 0 1 19.25 6v12A2.25 2.25 0 0 1 17 20.25H7A2.25 2.25 0 0 1 4.75 18V6A2.25 2.25 0 0 1 7 3.75Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8m-8 3h8m-8 3h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+            <span class="rounded-full bg-blue-50 px-2 py-1 text-[11px] font-semibold text-blue-700">Today</span>
+          </div>
+          <p class="mt-5 text-sm font-medium text-slate-500">Total QR Scans</p>
+          <p class="mt-1 text-2xl font-bold tracking-tight text-ink">45,820 <span class="text-sm font-medium text-slate-400">Scans</span></p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+          <div class="flex items-start justify-between">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" aria-hidden="true"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.3" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <span class="rounded-full bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet-700">Coverage</span>
+          </div>
+          <p class="mt-5 text-sm font-medium text-slate-500">Fare Matrix Coverage</p>
+          <p class="mt-1 text-2xl font-bold tracking-tight text-ink">49 <span class="text-sm font-medium text-slate-400">Destinations</span></p>
+        </article>
+      </section>
+
+      <section class="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card" aria-labelledby="fare-matrix-heading">
+        <div class="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h2 id="fare-matrix-heading" class="text-lg font-bold tracking-tight text-ink">Fare Matrix Manager</h2>
+              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">49 destinations</span>
+            </div>
+            <p class="mt-1 text-sm text-slate-500">Explore and edit sample route fares. Changes are saved only in this browser.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="save-status" class="text-xs font-medium text-slate-400" aria-live="polite">Demo rates saved in this browser</span>
+            <button id="publish-button" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-60">
+              <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true"><path d="M10 3.5a.75.75 0 0 1 .75.75v5h5a.75.75 0 0 1 0 1.5h-5v5a.75.75 0 0 1-1.5 0v-5h-5a.75.75 0 0 1 0-1.5h5v-5A.75.75 0 0 1 10 3.5Z"/></svg>
+              Save Demo Rates in This Browser
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[930px] text-left">
+            <thead class="bg-slate-50/80">
+              <tr class="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
+                <th scope="col" class="px-6 py-3.5">Route &amp; Destination</th>
+                <th scope="col" class="px-4 py-3.5">Base Fare (₱)</th>
+                <th scope="col" class="px-4 py-3.5">Student/Senior -20% (₱)</th>
+                <th scope="col" class="px-4 py-3.5">Status</th>
+                <th scope="col" class="px-6 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fare-rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div class="flex flex-col gap-2 border-t border-slate-100 px-5 py-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>Discounted fares are calculated automatically at 20% off the base fare.</p>
+          <p>Last saved in this browser: <span id="last-published" class="font-medium text-slate-500">—</span></p>
+        </div>
+      </section>
+
+      <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card" aria-labelledby="reports-heading">
+        <div class="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <h2 id="reports-heading" class="text-base font-bold tracking-tight text-ink">Commuter Overcharging Reports</h2>
+            <p class="mt-1 text-xs text-slate-500">Passenger submissions and clearly identified sample cases.</p>
+            <div class="mt-3 inline-flex flex-wrap gap-2" role="group" aria-label="Filter reports by review status">
+              <button id="open-reports-tab" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">Needs review <span id="open-report-count" class="rounded-full bg-white px-1.5 py-0.5 text-[10px]">0</span></button>
+              <button id="reviewed-reports-tab" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reviewed history <span id="reviewed-report-count" class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px]">0</span></button>
+            </div>
+          </div>
+          <span id="report-count" class="w-fit rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">2 total cases</span>
+        </div>
+        <div class="max-h-[70vh] overflow-auto">
+          <table class="w-full min-w-[980px] text-left">
+            <thead class="sticky top-0 z-10 bg-slate-50/95">
+              <tr class="text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">
+                <th scope="col" class="px-6 py-3">Tricycle Body #</th>
+                <th scope="col" class="px-4 py-3">Zone</th>
+                <th scope="col" class="px-4 py-3">Fare Check &amp; Passenger Statement</th>
+                <th scope="col" class="px-6 py-3">Admin Review</th>
+              </tr>
+            </thead>
+            <tbody id="report-rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <p id="report-action-status" class="hidden px-6 py-3 text-xs font-medium text-emerald-700" role="status"></p>
+      </section>
+
+      <footer class="mt-6 flex flex-col gap-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+        <span>© 2025 Municipality of Juban · LGU Transit Office</span>
+        <div class="flex flex-col gap-2 sm:items-end">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-800">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true"><path fill-rule="evenodd" d="M10 1.75 3.5 4v5.22c0 4.12 2.78 7.92 6.5 9.03 3.72-1.11 6.5-4.91 6.5-9.03V4L10 1.75Zm2.77 5.96a.75.75 0 0 1 .02 1.06l-3.2 3.25a.75.75 0 0 1-1.07 0l-1.3-1.32a.75.75 0 1 1 1.07-1.05l.76.78 2.67-2.7a.75.75 0 0 1 1.05-.02Z" clip-rule="evenodd"/></svg>
+            Driver Income Privacy Mode: Active (Zero earnings/GPS tracking)
+          </span>
+          <a href="passenger.html" target="_blank" rel="noopener" class="font-semibold text-emerald-700 hover:text-emerald-800">Open passenger fare view <span aria-hidden="true">↗</span></a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="resolution-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/40 p-4" role="dialog" aria-modal="true" aria-labelledby="resolution-heading">
+    <section class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700">Case review record</p>
+          <h2 id="resolution-heading" class="mt-1 text-lg font-bold text-ink">Review overcharging report</h2>
+          <p id="resolution-case-summary" class="mt-1 text-sm text-slate-500"></p>
+          <p class="mt-2 text-xs leading-relaxed text-slate-500">A fare difference is a reason to investigate, not proof by itself. Verify the approved fare for the ride date and record what you checked.</p>
+        </div>
+        <button id="close-resolution-modal" type="button" class="rounded-lg p-1 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close resolution form">&times;</button>
+      </div>
+      <form id="resolution-form" class="mt-5 space-y-3">
+        <input id="resolution-report-id" type="hidden">
+        <label class="block text-xs font-semibold text-slate-600" for="resolution-reviewer">Reviewer name / LGU staff ID
+          <input id="resolution-reviewer" type="text" required maxlength="80" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="Enter the reviewing staff member">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="resolution-outcome">Review outcome
+          <select id="resolution-outcome" required class="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+            <option value="">Select an outcome</option>
+            <option value="Overcharge confirmed">Overcharge confirmed</option>
+            <option value="No overcharge found">No overcharge found</option>
+            <option value="Unable to verify">Unable to verify</option>
+          </select>
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="resolution-evidence">Evidence reviewed / reason unable to verify
+          <input id="resolution-evidence" type="text" required minlength="5" maxlength="240" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="Fare schedule, receipt, driver/TODA response, or missing evidence…">
+        </label>
+        <label class="block text-xs font-semibold text-slate-600" for="resolution-note">Resolution notes
+          <textarea id="resolution-note" required minlength="10" maxlength="1000" rows="3" class="mt-1.5 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="Explain the finding or why it could not be verified (at least 10 characters)."></textarea>
+        </label>
+        <p id="resolution-form-status" class="hidden rounded-lg p-2.5 text-xs font-medium" role="status"></p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancel-resolution" type="button" class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Save review record</button>
+        </div>
+      </form>
+      <p class="mt-4 border-t border-slate-100 pt-3 text-[10px] leading-relaxed text-slate-400">Demo records are stored in this browser. Staff identity is entered by the operator and is not authenticated in this prototype.</p>
+    </section>
+  </div>
+
+  <div id="qr-modal" class="fixed inset-0 z-30 hidden items-center justify-center bg-slate-950/40 p-4" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <section class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700">Two QR codes · two clear purposes</p>
+          <h2 id="qr-modal-title" class="mt-1 text-lg font-bold text-ink">Passenger Portal &amp; Offline Fares</h2>
+        </div>
+        <button id="close-qr-modal" type="button" class="rounded-lg p-1 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close QR and offline text">&times;</button>
+      </div>
+      <p id="qr-zone-label" class="mt-3 text-sm font-semibold text-slate-700"></p>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <section class="rounded-xl border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-800">Online · Passenger fare page</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500">Paste the public HTTPS link to passenger.html. The QR will open that page.</p>
+          <label for="passenger-page-url" class="mt-3 block text-[11px] font-semibold text-slate-600">Passenger page HTTPS link</label>
+          <input id="passenger-page-url" type="url" inputmode="url" autocomplete="url" placeholder="https://your-site/passenger.html" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+          <button id="generate-online-qr" type="button" class="mt-2 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700">Generate Online QR</button>
+          <div id="online-qr-code" class="mx-auto mt-3 flex min-h-48 w-48 items-center justify-center rounded-xl border border-slate-100 bg-white p-3" aria-label="QR code linking to the passenger fare page"></div>
+          <p id="online-qr-status" class="mt-2 min-h-8 text-center text-xs text-slate-500" aria-live="polite">Host passenger.html, paste its HTTPS link, then generate the QR.</p>
+          <a id="passenger-page-link" class="hidden break-all text-xs font-medium text-emerald-700 underline" target="_blank" rel="noopener noreferrer"></a>
+          <p class="mt-3 text-[11px] leading-relaxed text-slate-500">Prototype note: fares on other phones do not sync from this browser. Cross-device live rates need a shared online database. This demo admin sign-in is not secure for public hosting.</p>
+        </section>
+        <section class="rounded-xl border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-800">Offline · Fare matrix QR</h3>
+          <p class="mt-1 min-h-10 text-xs leading-relaxed text-slate-500">This code stores a compact list of every zone's fares. In Google Lens, choose Copy text or Select text; it will not open a webpage.</p>
+          <div id="offline-qr-code" class="mx-auto mt-3 flex min-h-80 w-full max-w-[352px] items-center justify-center rounded-xl border border-slate-100 bg-white p-4" aria-label="QR code containing the offline fare matrix"></div>
+          <p id="offline-qr-status" class="mt-2 min-h-8 text-center text-xs text-slate-500" aria-live="polite">Generating offline fare matrix…</p>
+        </section>
+      </div>
+      <div class="mt-5">
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Exact text stored in the offline QR</h3>
+          <button id="copy-offline-text" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Copy text</button>
+        </div>
+        <pre id="offline-text" class="whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700"></pre>
+        <p id="copy-status" class="mt-1 min-h-4 text-xs text-emerald-700" aria-live="polite"></p>
+        <p class="mt-2 text-[11px] leading-relaxed text-slate-500">Offline QR fares are a snapshot. If approved fares change, generate and print a new offline QR.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const DEMO_SESSION_KEY = "anoTaraDemoAdminSession";
+      const DEMO_EMAIL = "demo";
+      const DEMO_PASSWORD = "JUBAN-DEMO";
+      const STORAGE_KEY = "anoTaraFares";
+      const PASSENGER_URL_KEY = "anoTaraPassengerPageUrl";
+      const DEFAULT_PASSENGER_PAGE_URL = "https://velasquezthrisza-collab.github.io/ano-tara-passenger/passenger.html";
+      const RESOLVED_REPORTS_KEY = "anoTaraResolvedReports";
+      const PASSENGER_REPORTS_KEY = "anoTaraOverchargeReports";
+      const routes = [
+        { id: "area-01", zone: "Flat-rate areas", route: "Within Metro Poblacion", distance: "", fare: 15 },
+        { id: "area-02", zone: "Flat-rate areas", route: "North Poblacion", distance: "", fare: 15 },
+        { id: "area-03", zone: "Flat-rate areas", route: "South Poblacion", distance: "", fare: 15 },
+        { id: "area-04", zone: "Flat-rate areas", route: "Cogon", distance: "", fare: 15 },
+        { id: "area-05", zone: "Flat-rate areas", route: "Taboc", distance: "", fare: 15 },
+        { id: "area-06", zone: "Flat-rate areas", route: "Embarcadero", distance: "", fare: 15 },
+        { id: "area-07", zone: "Flat-rate areas", route: "Binanuhan", distance: "", fare: 15 },
+        { id: "area-08", zone: "Flat-rate areas", route: "Tughan", distance: "", fare: 15 },
+        { id: "route-01", zone: "Juban routes", route: "Juban – Anog", distance: "6 km", fare: 27 },
+        { id: "route-02", zone: "Juban routes", route: "Juban – Aroroy", distance: "4 km", fare: 21 },
+        { id: "route-03", zone: "Juban routes", route: "Juban – Bacolod", distance: "7 km", fare: 30 },
+        { id: "route-04", zone: "Juban routes", route: "Juban – Bagong Barrio", distance: "8.8 km", fare: 36 },
+        { id: "route-05", zone: "Juban routes", route: "Juban – Bahayhagan (Tampi)", distance: "5 km", fare: 24 },
+        { id: "route-06", zone: "Juban routes", route: "Juban – Baybay", distance: "10 km", fare: 39 },
+        { id: "route-07", zone: "Juban routes", route: "Juban – Biriran", distance: "6 km", fare: 27 },
+        { id: "route-08", zone: "Juban routes", route: "Juban – Buraburan", distance: "8 km", fare: 33 },
+        { id: "route-09", zone: "Juban routes", route: "Juban – Caladgao", distance: "11 km", fare: 42 },
+        { id: "route-10", zone: "Juban routes", route: "Juban – Caruhayon", distance: "9 km", fare: 36 },
+        { id: "route-11", zone: "Juban routes", route: "Juban – Catanagan (Baba)", distance: "4 km", fare: 21 },
+        { id: "route-12", zone: "Juban routes", route: "Juban – Catanagan (Taas)", distance: "5 km", fare: 24 },
+        { id: "route-13", zone: "Juban routes", route: "Juban – Catanusan", distance: "8 km", fare: 33 },
+        { id: "route-14", zone: "Juban routes", route: "Juban – Guruyan", distance: "14 km", fare: 51 },
+        { id: "route-15", zone: "Juban routes", route: "Juban – Jagusara", distance: "9 km", fare: 36 },
+        { id: "route-16", zone: "Juban routes", route: "Juban – Lajong", distance: "7 km", fare: 30 },
+        { id: "route-17", zone: "Juban routes", route: "Juban – Litwingon", distance: "11 km", fare: 42 },
+        { id: "route-18", zone: "Juban routes", route: "Juban – Palapay", distance: "12 km", fare: 45 },
+        { id: "route-19", zone: "Juban routes", route: "Juban – Putingsapa", distance: "10 km", fare: 39 },
+        { id: "route-20", zone: "Juban routes", route: "Juban – Rangas", distance: "5 km", fare: 24 },
+        { id: "route-21", zone: "Juban routes", route: "Juban – Sangkayon", distance: "9 km", fare: 36 },
+        { id: "route-22", zone: "Juban routes", route: "Juban – Talinga", distance: "2.3 km", fare: 18 },
+        { id: "route-23", zone: "Juban routes", route: "Juban – Tampi (Binanuhan)", distance: "3.8 km", fare: 21 },
+        { id: "route-24", zone: "Juban routes", route: "Juban – Tinago", distance: "12 km", fare: 45 },
+        { id: "route-25", zone: "Juban routes", route: "Juban – Tublihon", distance: "5 km", fare: 24 },
+        { id: "route-26", zone: "Other routes", route: "Bacolod – Catanusan", distance: "1 km", fare: 15 },
+        { id: "route-27", zone: "Other routes", route: "Bacolod – Dayhag", distance: "1 km", fare: 15 },
+        { id: "route-28", zone: "Other routes", route: "Bacolod – Putingsapa", distance: "1.8 km", fare: 15 },
+        { id: "route-29", zone: "Other routes", route: "Bolos – Guruyan", distance: "2 km", fare: 15 },
+        { id: "route-30", zone: "Other routes", route: "Bolos – Cawayan", distance: "4 km", fare: 21 },
+        { id: "route-31", zone: "Other routes", route: "Bolos – Mang-og", distance: "5 km", fare: 24 },
+        { id: "route-32", zone: "Other routes", route: "Crossing Aroroy – Sipaya (Ilawod)", distance: "1 km", fare: 15 },
+        { id: "route-33", zone: "Other routes", route: "Crossing Aroroy – Sipaya (Iraya)", distance: "2 km", fare: 15 },
+        { id: "route-34", zone: "Other routes", route: "Crossing Aroroy – Calateo", distance: "3 km", fare: 18 },
+        { id: "route-35", zone: "Other routes", route: "Crossing Aroroy – Masalo", distance: "6 km", fare: 27 },
+        { id: "route-36", zone: "Other routes", route: "Crossing Rangas – Anog", distance: "1.5 km", fare: 15 },
+        { id: "route-37", zone: "Other routes", route: "Crossing Rangas – Salvacion", distance: "1 km", fare: 15 },
+        { id: "route-38", zone: "Special rates", route: "Juban – Tinago (via Baybay)", distance: "", fare: 40 },
+        { id: "route-39", zone: "Special rates", route: "Juban – Sipaya (via Taboc)", distance: "", fare: 30 },
+        { id: "route-40", zone: "Special rates", route: "Juban – Calateo (via Taboc)", distance: "", fare: 40 },
+        { id: "route-41", zone: "Special rates", route: "Juban – Masalo (via Taboc)", distance: "", fare: 50 }
+      ];
+      const rowsElement = document.getElementById("fare-rows");
+      const statusElement = document.getElementById("save-status");
+      const publishButton = document.getElementById("publish-button");
+      const lastPublishedElement = document.getElementById("last-published");
+      const reportRowsElement = document.getElementById("report-rows");
+      const reportCountElement = document.getElementById("report-count");
+      const openReportCountElement = document.getElementById("open-report-count");
+      const reviewedReportCountElement = document.getElementById("reviewed-report-count");
+      const openReportsTab = document.getElementById("open-reports-tab");
+      const reviewedReportsTab = document.getElementById("reviewed-reports-tab");
+      const reportActionStatus = document.getElementById("report-action-status");
+      const resolutionModal = document.getElementById("resolution-modal");
+      const resolutionForm = document.getElementById("resolution-form");
+      const resolutionFormStatus = document.getElementById("resolution-form-status");
+      const qrModal = document.getElementById("qr-modal");
+      const onlineQrCodeElement = document.getElementById("online-qr-code");
+      const onlineQrStatus = document.getElementById("online-qr-status");
+      const passengerPageUrlInput = document.getElementById("passenger-page-url");
+      const generateOnlineQrButton = document.getElementById("generate-online-qr");
+      const passengerPageLink = document.getElementById("passenger-page-link");
+      const offlineQrCodeElement = document.getElementById("offline-qr-code");
+      const offlineQrStatus = document.getElementById("offline-qr-status");
+      const offlineTextElement = document.getElementById("offline-text");
+      const copyStatus = document.getElementById("copy-status");
+      const peso = new Intl.NumberFormat("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const loginGate = document.getElementById("admin-login-gate");
+      const adminDashboard = document.getElementById("admin-dashboard");
+      const adminLoginForm = document.getElementById("admin-login-form");
+      const adminLoginError = document.getElementById("admin-login-error");
+      const adminEmailInput = document.getElementById("admin-email");
+      const adminPasswordInput = document.getElementById("admin-password");
+      const passwordRecoveryHelp = document.getElementById("password-recovery-help");
+      const passwordVisibilityButton = document.getElementById("toggle-password-visibility");
+      const sampleReports = [
+        { id: "sample-report-01", bodyNo: "#0482", zoneId: "route-02", reportedFare: 40, isSample: true },
+        { id: "sample-report-02", bodyNo: "#0176", zoneId: "route-03", reportedFare: 60, isSample: true }
+      ];
+      let resolvedReports = readResolvedReports();
+      let passengerReports = readPassengerReports();
+      let reportView = "open";
+      let activeReport = null;
+      let offlineText = "";
+      let lastFocusedElement = null;
+
+      function showAdminDashboard() {
+        loginGate.classList.add("hidden");
+        adminDashboard.classList.remove("hidden");
+      }
+
+      passwordVisibilityButton.addEventListener("click", () => {
+        const showPassword = adminPasswordInput.type === "password";
+        adminPasswordInput.type = showPassword ? "text" : "password";
+        passwordVisibilityButton.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+        passwordVisibilityButton.setAttribute("aria-pressed", String(showPassword));
+        document.getElementById("password-eye-open").classList.toggle("hidden", showPassword);
+        document.getElementById("password-eye-closed").classList.toggle("hidden", !showPassword);
+      });
+
+      document.getElementById("forgot-password").addEventListener("click", () => {
+        passwordRecoveryHelp.classList.remove("hidden");
+      });
+
+      adminLoginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const identifier = adminEmailInput.value.trim().toLowerCase();
+        if (identifier !== DEMO_EMAIL || adminPasswordInput.value !== DEMO_PASSWORD) {
+          adminLoginError.textContent = "Demo username or password is incorrect.";
+          adminLoginError.classList.remove("hidden");
+          return;
+        }
+        try {
+          sessionStorage.setItem(DEMO_SESSION_KEY, "demo-session");
+          adminLoginError.classList.add("hidden");
+          adminPasswordInput.value = "";
+          showAdminDashboard();
+        } catch (error) {
+          console.error("Could not start the demo admin session.", error);
+          adminLoginError.textContent = "Browser session storage is unavailable. Open this page in a standard browser.";
+          adminLoginError.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("admin-signout").addEventListener("click", () => {
+        try {
+          sessionStorage.removeItem(DEMO_SESSION_KEY);
+          adminDashboard.classList.add("hidden");
+          loginGate.classList.remove("hidden");
+          adminLoginForm.reset();
+          adminEmailInput.focus();
+        } catch (error) {
+          console.error("Could not end the demo admin session.", error);
+          adminLoginError.textContent = "Could not clear the demo session. Close this tab to end it.";
+          adminLoginError.classList.remove("hidden");
+        }
+      });
+
+      try {
+        if (sessionStorage.getItem(DEMO_SESSION_KEY) === "demo-session") showAdminDashboard();
+      } catch (error) {
+        console.error("Could not read the demo admin session.", error);
+        adminLoginError.textContent = "Browser session storage is unavailable. Sign-in requires session storage.";
+        adminLoginError.classList.remove("hidden");
+      }
+
+      function readSavedFares() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (!saved || !Array.isArray(saved.fares)) return null;
+          return saved;
+        } catch (error) {
+          console.error("Could not read published fares from localStorage.", error);
+          return null;
+        }
+      }
+
+      function currentFare(route) {
+        const input = rowsElement.querySelector(`[data-fare-id="${route.id}"]`);
+        return input && input.value.trim() !== "" ? input.valueAsNumber : NaN;
+      }
+
+      function formatMoney(value) {
+        return peso.format(value);
+      }
+
+      function readResolvedReports() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(RESOLVED_REPORTS_KEY) || "[]");
+          if (!Array.isArray(saved)) return new Map();
+          return new Map(saved.filter((item) => item && typeof item === "object" && typeof item.id === "string").map((item) => [item.id, item]));
+        } catch (error) {
+          console.error("Could not read resolved report state.", error);
+          return new Map();
+        }
+      }
+
+      function readPassengerReports() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(PASSENGER_REPORTS_KEY) || "[]");
+          return Array.isArray(saved)
+            ? saved.filter((report) => report && typeof report === "object" && typeof report.id === "string")
+            : [];
+        } catch (error) {
+          console.error("Could not read passenger reports.", error);
+          return [];
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function resolveReportRoute(report) {
+        if (report.zoneId) {
+          const match = routes.find((route) => route.id === report.zoneId);
+          if (match) return match;
+        }
+        return null;
+      }
+
+      function allReports() {
+        return [...sampleReports, ...passengerReports];
+      }
+
+      function updateReportViewButtons() {
+        const showOpen = reportView === "open";
+        openReportsTab.setAttribute("aria-pressed", String(showOpen));
+        reviewedReportsTab.setAttribute("aria-pressed", String(!showOpen));
+        openReportsTab.className = showOpen
+          ? "inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800"
+          : "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50";
+        reviewedReportsTab.className = showOpen
+          ? "inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+          : "inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800";
+      }
+
+      function renderRows(savedFares) {
+        const faresById = new Map((savedFares || []).map((fare) => [fare.id, fare.baseFare]));
+        rowsElement.innerHTML = routes.map((route) => {
+          const initialFare = faresById.has(route.id) ? faresById.get(route.id) : route.fare;
+          const safeFare = Number.isFinite(Number(initialFare)) ? Number(initialFare) : route.fare;
+          return `
+            <tr class="transition hover:bg-slate-50/70">
+              <td class="whitespace-nowrap px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-bold tracking-wide text-slate-500">${route.id.slice(-2)}</span>
+                  <span><span class="block text-sm font-semibold text-slate-700">${route.route}</span><span class="mt-0.5 block text-xs text-slate-400">${route.zone}${route.distance ? ` · ${route.distance}` : ""}</span></span>
+                </div>
+              </td>
+              <td class="px-4 py-4">
+                <label class="sr-only" for="fare-${route.id}">Base fare for ${route.route}</label>
+                <div class="flex w-28 items-center rounded-lg border border-slate-200 bg-white px-2.5 transition focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100">
+                  <span class="text-sm text-slate-400">₱</span>
+                  <input id="fare-${route.id}" data-fare-id="${route.id}" type="number" min="0" step="0.5" value="${safeFare}" class="w-full border-0 bg-transparent py-2 pl-1 text-sm font-semibold text-slate-700 outline-none focus:ring-0" inputmode="decimal">
+                </div>
+              </td>
+              <td class="px-4 py-4"><span data-discount-id="${route.id}" class="text-sm font-semibold text-slate-600">₱${formatMoney(safeFare * 0.8)}</span></td>
+              <td class="px-4 py-4"><span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Active</span></td>
+              <td class="px-6 py-4">
+                <div class="flex items-center justify-end gap-1.5">
+                  <button type="button" data-qr-id="${route.id}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700" aria-label="Open QR and offline text for ${route.route}">
+                    <svg viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true"><path d="M2.5 2.5h6v6h-6v-6Zm1.5 1.5v3h3V4h-3Zm7.5-1.5h6v6h-6v-6ZM13 4v3h3V4h-3ZM2.5 11.5h6v6h-6v-6ZM4 13v3h3v-3H4Zm7.5-1.5H13V13h-1.5v-1.5Zm3 0H17v1.5h-2.5v-1.5ZM11.5 14.5H13v3h-1.5v-3Zm3 1.5H17v1.5h-2.5V16Z"/></svg>
+                    <span>QR &amp; Offline Text</span>
+                  </button>
+                  <button type="button" data-reset-id="${route.id}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Reset ${route.route} fare to default">Reset</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join("");
+      }
+
+      function renderReports() {
+        const reports = allReports();
+        const openReports = reports.filter((report) => !resolvedReports.has(report.id));
+        const reviewedReports = reports.filter((report) => resolvedReports.has(report.id));
+        const visibleReports = reportView === "open" ? openReports : reviewedReports;
+        reportCountElement.textContent = `${reports.length} total case${reports.length === 1 ? "" : "s"} · ${sampleReports.length} sample`;
+        openReportCountElement.textContent = String(openReports.length);
+        reviewedReportCountElement.textContent = String(reviewedReports.length);
+        updateReportViewButtons();
+        if (visibleReports.length === 0) {
+          reportRowsElement.innerHTML = `<tr><td colspan="4" class="px-6 py-10 text-center text-sm text-slate-400">${reportView === "open" ? "No reports need review right now." : "No reviewed cases yet. Reviewed cases will be kept here."}</td></tr>`;
+          return;
+        }
+        reportRowsElement.innerHTML = visibleReports.map((report) => {
+          const route = resolveReportRoute(report);
+          const storedOfficialFare = report.officialFareAtReport;
+          const hasFareSnapshot = storedOfficialFare !== null && storedOfficialFare !== undefined && Number.isFinite(Number(storedOfficialFare));
+          const officialFare = hasFareSnapshot
+            ? Number(storedOfficialFare)
+            : report.isSample && route ? currentFare(route) : NaN;
+          const reportedFare = report.reportedFare !== null && report.reportedFare !== undefined && report.reportedFare !== "" && Number.isFinite(Number(report.reportedFare))
+            ? Number(report.reportedFare)
+            : null;
+          const resolution = resolvedReports.get(report.id);
+          const zoneLabel = route ? route.zone : (report.zone || "Zone not specified");
+          const routeLabel = route ? route.route : "";
+          const rideAt = report.rideAt ? new Date(report.rideAt) : null;
+          const rideAtLabel = rideAt && !Number.isNaN(rideAt.getTime()) ? rideAt.toLocaleString("en-PH") : "Ride time not provided";
+          const farePublishedAt = report.farePublishedAt ? new Date(report.farePublishedAt) : null;
+          const farePublishedAtLabel = farePublishedAt && !Number.isNaN(farePublishedAt.getTime())
+            ? ` · Last published ${farePublishedAt.toLocaleString("en-PH")}`
+            : "";
+          const fareDifference = reportedFare !== null && Number.isFinite(officialFare)
+            ? Math.round((reportedFare - officialFare) * 100) / 100
+            : null;
+          const differenceLabel = fareDifference === null
+            ? "Difference cannot be calculated"
+            : fareDifference > 0
+              ? `Submitted amount is ₱${formatMoney(fareDifference)} higher`
+              : fareDifference < 0
+                ? `Submitted amount is ₱${formatMoney(Math.abs(fareDifference))} lower`
+                : "Submitted amounts match";
+          const fareComparison = `<div class="space-y-1.5 text-xs"><p><span class="text-slate-500">Passenger says paid:</span> <span class="font-bold text-slate-800">${reportedFare === null ? "Not provided" : `₱${formatMoney(reportedFare)}`}</span></p><p><span class="text-slate-500">${report.isSample ? "Current demo fare:" : "Fare shown at submission:"}</span> <span class="font-bold text-slate-800">${Number.isFinite(officialFare) ? `₱${formatMoney(officialFare)}` : "Not captured"}</span></p><p class="font-semibold text-amber-700">${escapeHtml(differenceLabel)} <span class="font-normal text-slate-400">(unverified)</span></p></div>`;
+          const discountLabel = report.discountTypeAtSubmission === "student"
+            ? "Student discount"
+            : report.discountTypeAtSubmission === "senior"
+              ? "Senior/PWD discount"
+              : "No discount selected";
+          const fareSnapshot = report.baseFareAtSubmission != null && Number.isFinite(Number(report.baseFareAtSubmission))
+            ? `Base ₱${formatMoney(Number(report.baseFareAtSubmission))} · ${escapeHtml(discountLabel)} · Expected total ${hasFareSnapshot ? `₱${formatMoney(officialFare)}` : "not saved"}${escapeHtml(farePublishedAtLabel)}`
+            : "No fare snapshot was saved with this report.";
+          const reportContext = !report.isSample
+            ? `<div class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-700"><p class="font-bold text-slate-800">Passenger's description</p><p class="mt-1 whitespace-pre-wrap break-words">${escapeHtml(report.details || "No description provided.")}</p><p class="mt-2"><span class="font-semibold">Evidence passenger says is available:</span> ${escapeHtml(report.evidenceNote || "None noted.")}</p><p class="mt-2"><span class="font-semibold">Fare snapshot at submission:</span> ${fareSnapshot}</p><p class="mt-2 text-[10px] font-medium text-amber-700">Snapshot is not proof of the approved fare. Verify the tariff that applied on the ride date.</p><p class="mt-2 text-[10px] text-slate-400">Ride date/time: ${escapeHtml(rideAtLabel)}</p></div>`
+            : `<p class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600"><span class="font-semibold text-slate-700">Sample case:</span> No passenger-submitted statement or evidence.</p>`;
+          const resolutionDetails = resolution
+            ? `<div class="mt-2 space-y-1 rounded-lg border border-slate-200 bg-white p-2.5 text-[11px] leading-relaxed text-slate-600"><p><span class="font-semibold text-slate-700">Reviewer:</span> ${escapeHtml(resolution.reviewer || "Not provided")}</p><p><span class="font-semibold text-slate-700">Evidence checked:</span> ${escapeHtml(resolution.evidence || "Not provided")}</p><p><span class="font-semibold text-slate-700">Notes:</span> ${escapeHtml(resolution.note || "None")}</p><p class="text-[10px] text-slate-400">${escapeHtml(resolution.resolvedAt ? new Date(resolution.resolvedAt).toLocaleString("en-PH") : "")}</p></div>`
+            : "";
+          return `
+            <tr class="transition hover:bg-slate-50/70">
+              <td class="px-6 py-3.5 align-top">
+                <span class="text-sm font-semibold text-slate-700">${escapeHtml(report.bodyNo || "Not provided")}</span>
+                <span class="mt-1 block text-[10px] font-semibold ${report.isSample ? "text-amber-700" : "text-slate-500"}">${report.isSample ? "Sample case" : "Passenger report"}</span>
+                <span class="mt-2 block text-[10px] font-medium text-slate-500">Ride date/time</span>
+                <span class="block text-xs text-slate-600">${escapeHtml(rideAtLabel)}</span>
+              </td>
+              <td class="px-4 py-3.5 align-top">
+                <span class="block text-xs font-semibold text-slate-700">${escapeHtml(zoneLabel)}</span>
+                <span class="mt-0.5 block text-xs text-slate-400">${escapeHtml(routeLabel)}</span>
+              </td>
+              <td class="px-4 py-3.5 align-top">
+                ${fareComparison}
+                ${reportContext}
+              </td>
+              <td class="px-6 py-3.5 align-top">
+                ${resolution
+                  ? `<span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${resolution.outcome === "Overcharge confirmed" ? "bg-amber-50 text-amber-800" : resolution.outcome === "No overcharge found" ? "bg-slate-100 text-slate-700" : "bg-sky-50 text-sky-700"}">Review recorded: ${escapeHtml(resolution.outcome || "Outcome not specified")}</span>${resolutionDetails}`
+                  : `<div class="space-y-2"><span class="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800">Unverified · needs review</span><button type="button" data-resolve-report="${escapeHtml(report.id)}" class="block rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">Review report</button></div>`}
+              </td>
+            </tr>`;
+        }).join("");
+      }
+
+      function openResolutionModal(report) {
+        activeReport = report;
+        lastFocusedElement = document.activeElement;
+        resolutionForm.reset();
+        resolutionFormStatus.classList.add("hidden");
+        document.getElementById("resolution-report-id").value = report.id;
+        const route = resolveReportRoute(report);
+        const reportedFare = report.reportedFare !== null && report.reportedFare !== undefined && report.reportedFare !== "" && Number.isFinite(Number(report.reportedFare))
+          ? `Reported ₱${formatMoney(Number(report.reportedFare))}`
+          : "Reported fare not supplied";
+        const officialFare = report.officialFareAtReport != null && Number.isFinite(Number(report.officialFareAtReport))
+          ? `Official ₱${formatMoney(Number(report.officialFareAtReport))}`
+          : route ? `Current official ₱${formatMoney(currentFare(route))}` : "Official fare unavailable";
+        const rideAt = report.rideAt ? new Date(report.rideAt) : null;
+        const rideAtLabel = rideAt && !Number.isNaN(rideAt.getTime()) ? ` · Ride ${rideAt.toLocaleString("en-PH")}` : "";
+        document.getElementById("resolution-case-summary").textContent = `${report.bodyNo || "Unknown tricycle"} · ${route ? route.route : report.zone || "Route not specified"} · ${reportedFare} vs ${officialFare}${rideAtLabel}`;
+        resolutionModal.classList.remove("hidden");
+        resolutionModal.classList.add("flex");
+        document.getElementById("resolution-reviewer").focus();
+      }
+
+      function closeResolutionModal() {
+        resolutionModal.classList.add("hidden");
+        resolutionModal.classList.remove("flex");
+        activeReport = null;
+        if (lastFocusedElement) lastFocusedElement.focus();
+      }
+
+      function renderOnlineQr() {
+        onlineQrCodeElement.replaceChildren();
+        passengerPageLink.classList.add("hidden");
+        const urlText = passengerPageUrlInput.value.trim();
+        if (!urlText) {
+          onlineQrStatus.textContent = "Paste the hosted passenger page's HTTPS link to generate its QR.";
+          return;
+        }
+
+        let passengerUrl;
+        try {
+          passengerUrl = new URL(urlText);
+        } catch (error) {
+          onlineQrStatus.textContent = "Enter a valid HTTPS link to the passenger page.";
+          return;
+        }
+        if (passengerUrl.protocol !== "https:") {
+          onlineQrStatus.textContent = "The passenger page link must start with https://.";
+          return;
+        }
+
+        passengerPageLink.href = passengerUrl.href;
+        passengerPageLink.textContent = passengerUrl.href;
+        passengerPageLink.classList.remove("hidden");
+        try {
+          if (typeof QRCode === "undefined") throw new Error("QR code library is unavailable.");
+          new QRCode(onlineQrCodeElement, {
+            text: passengerUrl.href,
+            width: 184,
+            height: 184,
+            colorDark: "#142238",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } catch (error) {
+          console.error("Could not generate passenger page QR code.", error);
+          onlineQrStatus.textContent = "Online QR generation failed. Use the link below instead.";
+          return;
+        }
+
+        try {
+          localStorage.setItem(PASSENGER_URL_KEY, passengerUrl.href);
+          onlineQrStatus.textContent = "Scan to open the passenger fare page. Link saved in this browser.";
+        } catch (error) {
+          console.error("Could not save passenger page link.", error);
+          onlineQrStatus.textContent = "QR generated, but the link could not be saved in this browser.";
+        }
+      }
+
+      function openQrModal(route) {
+        const compactMoney = (value) => Number(value.toFixed(2)).toString();
+        offlineText = [
+        "Juban Fares PHP: route base/20%-discount",
+        ...routes.map((item) => {
+          const baseFare = currentFare(item);
+          const discountedFare = Math.round(baseFare * 0.8 * 100) / 100;
+          const routeNumber = Number(item.id.slice(-2));
+          const routePrefix = item.id.startsWith("area-") ? "A" : "R";
+          const routeName = item.route
+            .replace(/[–—]/g, "-")
+            .replace(/^Juban\s*-\s*/i, "Juban-");
+          return `${routePrefix}${String(routeNumber).padStart(2, "0")} ${routeName}${item.distance ? ` ${item.distance}` : ""} ${compactMoney(baseFare)}/${compactMoney(discountedFare)}`;
+        })
+        ].join("\n");
+
+        lastFocusedElement = document.activeElement;
+        document.getElementById("qr-modal-title").textContent = "Passenger Portal & Offline Fare Matrix";
+        document.getElementById("qr-zone-label").textContent = route.route;
+        offlineTextElement.textContent = offlineText;
+        copyStatus.textContent = "";
+        offlineQrCodeElement.replaceChildren();
+        try {
+          const savedUrl = localStorage.getItem(PASSENGER_URL_KEY);
+          passengerPageUrlInput.value = savedUrl || (window.location.protocol === "https:"
+            ? new URL("passenger.html", window.location.href).href
+            : DEFAULT_PASSENGER_PAGE_URL);
+        } catch (error) {
+          console.error("Could not read the saved passenger page link.", error);
+          passengerPageUrlInput.value = window.location.protocol === "https:"
+            ? new URL("passenger.html", window.location.href).href
+            : DEFAULT_PASSENGER_PAGE_URL;
+        }
+        renderOnlineQr();
+
+        try {
+          if (typeof QRCode === "undefined") throw new Error("QR code library is unavailable.");
+          new QRCode(offlineQrCodeElement, {
+            text: offlineText,
+            width: 320,
+            height: 320,
+            colorDark: "#142238",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          offlineQrCodeElement.querySelectorAll("img, canvas").forEach((element) => {
+            element.style.maxWidth = "100%";
+            element.style.height = "auto";
+          });
+          offlineQrStatus.textContent = "Scan to read all routes' fares without internet.";
+        } catch (error) {
+          console.error("Could not generate offline fare matrix QR code.", error);
+          offlineQrStatus.textContent = "QR generation unavailable. The complete fare text is still available below.";
+        }
+        qrModal.classList.remove("hidden");
+        qrModal.classList.add("flex");
+        document.getElementById("close-qr-modal").focus();
+      }
+
+      function closeQrModal() {
+        qrModal.classList.add("hidden");
+        qrModal.classList.remove("flex");
+        if (lastFocusedElement) lastFocusedElement.focus();
+      }
+
+      async function copyOfflineFareText() {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.writeText) {
+            throw new Error("Clipboard access is unavailable in this browser context.");
+          }
+          await navigator.clipboard.writeText(offlineText);
+          copyStatus.textContent = "Offline fare text copied.";
+        } catch (error) {
+          console.error("Could not copy offline fare text.", error);
+          copyStatus.textContent = "Copy unavailable here. Select and copy the text above.";
+        }
+      }
+
+      function setDirty(value) {
+        statusElement.textContent = value ? "Unsaved demo changes" : "Demo rates saved in this browser";
+        statusElement.className = value ? "text-xs font-semibold text-amber-600" : "text-xs font-medium text-slate-400";
+      }
+
+      function refreshDiscount(routeId) {
+        const route = routes.find((item) => item.id === routeId);
+        const input = rowsElement.querySelector(`[data-fare-id="${routeId}"]`);
+        const output = rowsElement.querySelector(`[data-discount-id="${routeId}"]`);
+        if (!route || !input || !output) return;
+        const value = Number(input.value);
+        output.textContent = `₱${formatMoney(Number.isFinite(value) ? value * 0.8 : 0)}`;
+      }
+
+      function restoreLastPublished(saved) {
+        if (saved && saved.publishedAt) {
+          const date = new Date(saved.publishedAt);
+          lastPublishedElement.textContent = Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" });
+        }
+      }
+
+      rowsElement.addEventListener("input", (event) => {
+        const input = event.target.closest("[data-fare-id]");
+        if (!input) return;
+        input.setCustomValidity("");
+        refreshDiscount(input.dataset.fareId);
+        renderReports();
+        setDirty(true);
+      });
+
+      rowsElement.addEventListener("click", (event) => {
+        const qrButton = event.target.closest("[data-qr-id]");
+        if (qrButton) {
+          const route = routes.find((item) => item.id === qrButton.dataset.qrId);
+          if (route) openQrModal(route);
+          return;
+        }
+        const resetButton = event.target.closest("[data-reset-id]");
+        if (!resetButton) return;
+        const route = routes.find((item) => item.id === resetButton.dataset.resetId);
+        const input = rowsElement.querySelector(`[data-fare-id="${resetButton.dataset.resetId}"]`);
+        if (!route || !input) return;
+        input.value = route.fare;
+        refreshDiscount(route.id);
+        renderReports();
+        setDirty(true);
+      });
+
+      publishButton.addEventListener("click", () => {
+        const invalidRoute = routes.find((route) => {
+          const input = rowsElement.querySelector(`[data-fare-id="${route.id}"]`);
+          const fare = currentFare(route);
+          return !Number.isFinite(fare) || fare < 0 || !input.checkValidity();
+        });
+        if (invalidRoute) {
+          const input = rowsElement.querySelector(`[data-fare-id="${invalidRoute.id}"]`);
+          statusElement.textContent = `Enter a valid, non-negative fare for ${invalidRoute.zone}.`;
+          statusElement.className = "text-xs font-semibold text-red-600";
+          input.setCustomValidity("Enter a valid, non-negative fare.");
+          input.reportValidity();
+          input.focus();
+          return;
+        }
+        rowsElement.querySelectorAll("[data-fare-id]").forEach((input) => input.setCustomValidity(""));
+        const fares = routes.map((route) => {
+          const baseFare = currentFare(route);
+          return { id: route.id, zone: route.zone, route: route.route, baseFare, discountedFare: Math.round(baseFare * 0.8 * 100) / 100 };
+        });
+        const publishedAt = new Date().toISOString();
+        const payload = { fares, publishedAt };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          restoreLastPublished(payload);
+          setDirty(false);
+          window.dispatchEvent(new CustomEvent("ano-tara-fares-updated", { detail: payload }));
+          statusElement.textContent = "Demo rates saved in this browser";
+        } catch (error) {
+          console.error("Could not publish fares to localStorage.", error);
+          statusElement.textContent = "Publish failed — check browser storage";
+          statusElement.className = "text-xs font-semibold text-red-600";
+        }
+      });
+
+      reportRowsElement.addEventListener("click", (event) => {
+        const resolveButton = event.target.closest("[data-resolve-report]");
+        if (!resolveButton) return;
+        const report = allReports().find((item) => item.id === resolveButton.dataset.resolveReport);
+        if (report) openResolutionModal(report);
+      });
+
+      openReportsTab.addEventListener("click", () => {
+        reportView = "open";
+        renderReports();
+      });
+
+      reviewedReportsTab.addEventListener("click", () => {
+        reportView = "reviewed";
+        renderReports();
+      });
+
+      resolutionForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!resolutionForm.reportValidity() || !activeReport) return;
+        const resolution = {
+          id: document.getElementById("resolution-report-id").value,
+          bodyNo: activeReport.bodyNo || "Not provided",
+          outcome: document.getElementById("resolution-outcome").value,
+          reviewer: document.getElementById("resolution-reviewer").value.trim(),
+          evidence: document.getElementById("resolution-evidence").value.trim(),
+          note: document.getElementById("resolution-note").value.trim(),
+          resolvedAt: new Date().toISOString()
+        };
+        const nextResolutions = new Map(resolvedReports);
+        nextResolutions.set(resolution.id, resolution);
+        try {
+          localStorage.setItem(RESOLVED_REPORTS_KEY, JSON.stringify(Array.from(nextResolutions.values())));
+          resolvedReports = nextResolutions;
+          renderReports();
+          reportActionStatus.textContent = "Review saved in this browser. The case has moved to Reviewed history; this record is not backed up to an LGU server.";
+          reportActionStatus.classList.remove("hidden");
+          closeResolutionModal();
+        } catch (error) {
+          console.error("Could not save report resolution.", error);
+          resolutionFormStatus.textContent = "Could not save the resolution record. The report remains open.";
+          resolutionFormStatus.className = "rounded-lg bg-red-50 p-2.5 text-xs font-medium text-red-700";
+        }
+      });
+
+      document.getElementById("close-resolution-modal").addEventListener("click", closeResolutionModal);
+      document.getElementById("cancel-resolution").addEventListener("click", closeResolutionModal);
+      resolutionModal.addEventListener("click", (event) => {
+        if (event.target === resolutionModal) closeResolutionModal();
+      });
+      document.getElementById("copy-offline-text").addEventListener("click", copyOfflineFareText);
+      generateOnlineQrButton.addEventListener("click", renderOnlineQr);
+      document.getElementById("close-qr-modal").addEventListener("click", closeQrModal);
+      qrModal.addEventListener("click", (event) => {
+        if (event.target === qrModal) closeQrModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (!qrModal.classList.contains("hidden")) closeQrModal();
+        else if (!resolutionModal.classList.contains("hidden")) closeResolutionModal();
+      });
+
+      window.addEventListener("storage", (event) => {
+        if (event.key === PASSENGER_REPORTS_KEY) {
+          passengerReports = readPassengerReports();
+          renderReports();
+        } else if (event.key === RESOLVED_REPORTS_KEY) {
+          resolvedReports = readResolvedReports();
+          renderReports();
+        }
+      });
+
+      const saved = readSavedFares();
+      renderRows(saved && saved.fares);
+      renderReports();
+      restoreLastPublished(saved);
+    })();
+  </script>
+</body>
+</html>
